@@ -1,0 +1,202 @@
+
+const API_KEY = "04e6cc0f2f3e4697a2f161710262712";
+
+const cityInput = document.getElementById("cityInput");
+const suggestions = document.getElementById("suggestions");
+
+let timer;
+let cities = [];
+
+// Get weather information
+
+async function getWeather(city = cityInput.value.trim()) {
+
+    if (!city) {
+        document.getElementById("message").textContent =
+            "Please enter a city name.";
+        return;
+    }
+
+    document.getElementById("message").textContent =
+        "Loading weather...";
+
+    suggestions.style.display = "none";
+
+    try {
+
+        const url =
+        `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${encodeURIComponent(city)}&days=3&aqi=no&alerts=no`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error?.message || "Weather unavailable");
+        }
+
+        const current = data.current;
+        const location = data.location;
+
+        document.getElementById("city").textContent =
+            location.name + ", " + location.country;
+
+        document.getElementById("icon").src =
+            "https:" + current.condition.icon;
+
+        document.getElementById("temperature").textContent =
+            Math.round(current.temp_c) + "°C";
+
+        document.getElementById("condition").textContent =
+            current.condition.text;
+
+        document.getElementById("feels").textContent =
+            "Feels like: " + current.feelslike_c + "°C";
+
+        document.getElementById("humidity").textContent =
+            current.humidity + "%";
+
+        document.getElementById("wind").textContent =
+            current.wind_kph + " km/h";
+
+        document.getElementById("pressure").textContent =
+            current.pressure_mb + " mb";
+
+        document.getElementById("uv").textContent =
+            current.uv;
+
+        // Dynamic background
+
+        if (current.temp_c >= 32) {
+            document.body.style.background =
+                "linear-gradient(135deg,#8e4162,#e58a52)";
+        }
+        else if (current.temp_c <= 17) {
+            document.body.style.background =
+                "linear-gradient(135deg,#10213b,#28749b)";
+        }
+        else {
+            document.body.style.background =
+                "linear-gradient(135deg,#101b35,#27496d)";
+        }
+
+        // Three-day forecast
+
+        const forecastData = data.forecast.forecastday;
+
+        document.getElementById("forecast").innerHTML =
+            forecastData.map(day => `
+                <div class="forecast-item">
+
+                    <strong>${day.date}</strong>
+
+                    <img src="https:${day.day.condition.icon}"
+                         alt="Weather">
+
+                    <div>
+                        ${Math.round(day.day.maxtemp_c)}° /
+                        ${Math.round(day.day.mintemp_c)}°
+                    </div>
+
+                </div>
+            `).join("");
+
+        document.getElementById("message").textContent =
+            "Weather updated successfully!";
+
+        cityInput.value = location.name;
+
+    }
+
+    catch (error) {
+
+        document.getElementById("message").textContent =
+            error.message;
+
+    }
+
+}
+
+// City autocomplete
+
+async function searchCities(query) {
+
+    try {
+
+        const url =
+        `https://api.weatherapi.com/v1/search.json?key=${API_KEY}&q=${encodeURIComponent(query)}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error?.message || "Search failed");
+        }
+
+        cities = data.slice(0, 5);
+
+        suggestions.innerHTML = "";
+
+        cities.forEach((city) => {
+
+            const button = document.createElement("button");
+
+            button.className = "suggestion";
+
+            button.textContent =
+                city.name + ", " + city.country;
+
+            button.onclick = () => {
+                getWeather(`${city.lat},${city.lon}`);
+            };
+
+            suggestions.appendChild(button);
+
+        });
+
+        suggestions.style.display =
+            cities.length ? "block" : "none";
+
+    }
+
+    catch (error) {
+        suggestions.style.display = "none";
+    }
+
+}
+
+// Search suggestions while typing
+
+cityInput.addEventListener("input", function() {
+
+    clearTimeout(timer);
+
+    const query = this.value.trim();
+
+    if (query.length < 2) {
+        suggestions.style.display = "none";
+        return;
+    }
+
+    timer = setTimeout(() => {
+        searchCities(query);
+    }, 350);
+
+});
+
+// Enter key search
+
+cityInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        getWeather();
+    }
+
+    if (event.key === "Escape") {
+        suggestions.style.display = "none";
+    }
+
+});
+
+// Load default weather
+
+getWeather("Chennai");

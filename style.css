@@ -1,0 +1,192 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101b35, #27496d);
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    transition: background 0.5s ease;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+
+    padding: 30px;
+    border-radius: 25px;
+
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+
+    backdrop-filter: blur(15px);
+
+    box-shadow: 0 8px 35px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 32px;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+
+    border: none;
+    outline: none;
+    border-radius: 12px;
+
+    font-size: 16px;
+}
+
+button {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+
+    background: #54c8ff;
+    color: #10213b;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #91ddff;
+}
+
+#suggestions {
+    display: none;
+    position: absolute;
+    top: 55px;
+    left: 0;
+    width: 100%;
+
+    background: #1d3557;
+    border-radius: 12px;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.suggestion {
+    display: block;
+    width: 100%;
+    padding: 12px;
+
+    text-align: left;
+    background: transparent;
+    color: white;
+    border-radius: 0;
+}
+
+.suggestion:hover {
+    background: #31577e;
+}
+
+.weather {
+    text-align: center;
+}
+
+.weather img {
+    width: 110px;
+}
+
+.temperature {
+    font-size: 65px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.condition {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.12);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.card h3 {
+    color: #b9dfff;
+    margin-bottom: 10px;
+}
+
+.forecast {
+    margin-top: 30px;
+}
+
+.forecast h2 {
+    margin-bottom: 15px;
+}
+
+.forecast-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.forecast-item img {
+    width: 50px;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    color: #ffe0a8;
+}
+
+/* Responsive Design */
+
+@media(max-width: 500px) {
+
+    .container {
+        padding: 20px;
+    }
+
+    .temperature {
+        font-size: 50px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    #suggestions {
+        top: 55px;
+    }
+}
